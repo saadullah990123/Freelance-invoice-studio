@@ -1,0 +1,352 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared security primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCurrency(val) {
+      return val is string && val in ['USD', 'EUR', 'GBP', 'CAD', 'AUD'];
+    }
+
+    function isValidIsoDate(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidMonthKey(val) {
+      return val is string && val.size() == 7 && val.matches('^\\d{4}-\\d{2}$');
+    }
+
+    function isValidPartyMap(m) {
+      return m is map
+        && m.keys().hasAll(['name', 'contactName', 'email', 'phone', 'address', 'taxId'])
+        && m.keys().hasOnly(['name', 'contactName', 'email', 'phone', 'address', 'taxId', 'company', 'logoDataUrl'])
+        && m.name is string && m.name.size() <= 120
+        && m.contactName is string && m.contactName.size() <= 120
+        && m.email is string && m.email.size() <= 160
+        && m.phone is string && m.phone.size() <= 40
+        && m.address is string && m.address.size() <= 400
+        && m.taxId is string && m.taxId.size() <= 64
+        && (!('company' in m) || (m.company is string && m.company.size() <= 120))
+        && (!('logoDataUrl' in m) || (m.logoDataUrl is string && m.logoDataUrl.size() <= 200000));
+    }
+
+    // Entity validation blueprints
+    function isValidFreelancerProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid', 'displayName', 'companyName', 'logoDataUrl',
+          'email', 'phone', 'address', 'taxId',
+          'defaultCurrency', 'defaultHourlyRate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'displayName', 'companyName', 'logoDataUrl',
+          'email', 'phone', 'address', 'taxId',
+          'defaultCurrency', 'defaultHourlyRate', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.companyName is string && data.companyName.size() <= 120
+        && data.logoDataUrl is string && data.logoDataUrl.size() <= 200000
+        && data.email is string && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.address is string && data.address.size() <= 400
+        && data.taxId is string && data.taxId.size() <= 64
+        && isValidCurrency(data.defaultCurrency)
+        && data.defaultHourlyRate is number && data.defaultHourlyRate >= 0 && data.defaultHourlyRate <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClient(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid', 'name', 'company', 'email', 'phone',
+          'address', 'taxId', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'name', 'company', 'email', 'phone',
+          'address', 'taxId', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.company is string && data.company.size() <= 120
+        && data.email is string && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.address is string && data.address.size() <= 400
+        && data.taxId is string && data.taxId.size() <= 64
+        && data.notes is string && data.notes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid', 'name', 'clientId', 'clientName', 'hourlyRate',
+          'currency', 'status', 'completedDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'name', 'clientId', 'clientName', 'hourlyRate',
+          'currency', 'status', 'completedDate', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.clientId is string && data.clientId.size() <= 128
+        && data.clientName is string && data.clientName.size() <= 120
+        && data.hourlyRate is number && data.hourlyRate >= 0 && data.hourlyRate <= 100000
+        && isValidCurrency(data.currency)
+        && data.status in ['active', 'completed']
+        && data.completedDate is string && data.completedDate.size() <= 20
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTimeLog(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid', 'projectId', 'projectName', 'clientName',
+          'date', 'hours', 'hourlyRate', 'notes', 'billedInvoiceId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'projectId', 'projectName', 'clientName',
+          'date', 'hours', 'hourlyRate', 'notes', 'billedInvoiceId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid == userId
+        && isValidId(data.projectId)
+        && data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 140
+        && data.clientName is string && data.clientName.size() <= 120
+        && isValidIsoDate(data.date)
+        && data.hours is number && data.hours > 0 && data.hours <= 24
+        && data.hourlyRate is number && data.hourlyRate >= 0 && data.hourlyRate <= 100000
+        && data.notes is string && data.notes.size() <= 500
+        && data.billedInvoiceId is string && data.billedInvoiceId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvoice(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid', 'invoiceNumber', 'status', 'issueDate', 'dueDate',
+          'currency', 'clientId', 'from', 'to', 'items',
+          'discountType', 'discountValue', 'taxLabel', 'taxRate',
+          'notes', 'terms', 'sentAt', 'paidAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'invoiceNumber', 'status', 'issueDate', 'dueDate',
+          'currency', 'clientId', 'from', 'to', 'items',
+          'discountType', 'discountValue', 'taxLabel', 'taxRate',
+          'notes', 'terms', 'sentAt', 'paidAt', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid == userId
+        && data.invoiceNumber is string && data.invoiceNumber.size() >= 1 && data.invoiceNumber.size() <= 40
+        && data.status in ['draft', 'pending', 'paid', 'overdue', 'cancelled']
+        && isValidIsoDate(data.issueDate)
+        && isValidIsoDate(data.dueDate)
+        && isValidCurrency(data.currency)
+        && data.clientId is string && data.clientId.size() <= 128
+        && isValidPartyMap(data.from)
+        && isValidPartyMap(data.to)
+        && data.items is list && data.items.size() <= 50
+        && (data.items.size() == 0 || data.items[0] is map)
+        && data.discountType in ['percent', 'fixed']
+        && data.discountValue is number && data.discountValue >= 0 && data.discountValue <= 10000000
+        && data.taxLabel is string && data.taxLabel.size() <= 40
+        && data.taxRate is number && data.taxRate >= 0 && data.taxRate <= 100
+        && data.notes is string && data.notes.size() <= 2000
+        && data.terms is string && data.terms.size() <= 2000
+        && data.sentAt is string && data.sentAt.size() <= 40
+        && data.paidAt is string && data.paidAt.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMonthlyEarnings(data, userId, monthKey) {
+      return data.keys().hasAll([
+          'ownerUid', 'monthKey', 'currency', 'totalBilled', 'paidAmount',
+          'pendingAmount', 'overdueAmount', 'cancelledAmount', 'invoiceCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'monthKey', 'currency', 'totalBilled', 'paidAmount',
+          'pendingAmount', 'overdueAmount', 'cancelledAmount', 'invoiceCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid == userId
+        && isValidMonthKey(data.monthKey)
+        && data.monthKey == monthKey
+        && isValidCurrency(data.currency)
+        && data.totalBilled is number && data.totalBilled >= 0
+        && data.paidAmount is number && data.paidAmount >= 0
+        && data.pendingAmount is number && data.pendingAmount >= 0
+        && data.overdueAmount is number && data.overdueAmount >= 0
+        && data.cancelledAmount is number && data.cancelledAmount >= 0
+        && data.invoiceCount is number && data.invoiceCount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Isolated Freelancer Workspace
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidFreelancerProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidFreelancerProfile(incoming(), userId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'companyName', 'logoDataUrl', 'email', 'phone',
+          'address', 'taxId', 'defaultCurrency', 'defaultHourlyRate', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /clients/{clientId} {
+        allow get: if isValidId(userId) && isValidId(clientId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(clientId)
+          && isOwner(userId)
+          && isValidClient(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(clientId)
+          && isOwner(userId)
+          && isValidClient(incoming(), userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'company', 'email', 'phone', 'address', 'taxId', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(clientId) && isOwner(userId);
+      }
+
+      match /projects/{projectId} {
+        allow get: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(projectId)
+          && isOwner(userId)
+          && isValidProject(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(projectId)
+          && isOwner(userId)
+          && isValidProject(incoming(), userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'clientId', 'clientName', 'hourlyRate', 'currency', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'completedDate', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+      }
+
+      match /timeLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && isValidTimeLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/projects/$(incoming().projectId));
+        allow update: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && isValidTimeLog(incoming(), userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'projectId', 'projectName', 'clientName', 'date', 'hours', 'hourlyRate', 'notes', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'billedInvoiceId', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+      }
+
+      match /invoices/{invoiceId} {
+        allow get: if isValidId(userId) && isValidId(invoiceId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(invoiceId)
+          && isOwner(userId)
+          && isValidInvoice(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(invoiceId)
+          && isOwner(userId)
+          && existing().status != 'cancelled'
+          && isValidInvoice(incoming(), userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'invoiceNumber', 'issueDate', 'dueDate', 'currency', 'clientId',
+              'from', 'to', 'items', 'discountType', 'discountValue',
+              'taxLabel', 'taxRate', 'notes', 'terms', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'sentAt', 'paidAt', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(invoiceId) && isOwner(userId);
+      }
+
+      match /monthlyEarnings/{monthKey} {
+        allow get: if isValidId(userId) && isValidMonthKey(monthKey) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidMonthKey(monthKey)
+          && isOwner(userId)
+          && isValidMonthlyEarnings(incoming(), userId, monthKey)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidMonthKey(monthKey)
+          && isOwner(userId)
+          && isValidMonthlyEarnings(incoming(), userId, monthKey)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().monthKey == existing().monthKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'currency', 'totalBilled', 'paidAmount', 'pendingAmount',
+            'overdueAmount', 'cancelledAmount', 'invoiceCount', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidMonthKey(monthKey) && isOwner(userId);
+      }
+    }
+  }
+}

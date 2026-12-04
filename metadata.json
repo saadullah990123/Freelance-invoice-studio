@@ -1,0 +1,6 @@
+{
+  "name": "Clearledger",
+  "description": "Freelance invoice generator and status tracker with live print-ready preview and PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

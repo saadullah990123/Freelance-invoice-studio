@@ -116,11 +116,13 @@ Create professional invoices, log billable hours, convert them into invoices in 
   <tr>
     <td align="center" width="50%">
       <b>Time & Project Tracker</b><br/>
+      <br>
 <img width="2048" height="2082" alt="freelance-invoice-studio netlify app_ (4)" src="https://github.com/user-attachments/assets/2a7771cb-10b6-4849-b170-36804d23ef6d" />
 
     </td>
     <td align="center" width="50%">
       <b>Freelancer Profile & Branding</b><br/>
+      <br>
 <img width="2048" height="1650" alt="freelance-invoice-studio netlify app_ (5)" src="https://github.com/user-attachments/assets/8ff21fe3-5c5b-4c22-8706-5a726c1cdaa3" />
 
     </td>

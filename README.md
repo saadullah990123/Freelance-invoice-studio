@@ -103,21 +103,25 @@ Create professional invoices, log billable hours, convert them into invoices in 
   <tr>
     <td align="center" width="50%">
       <b>Invoice Editor</b><br/>
-      <img src="docs/screenshots/editor.png" alt="Invoice Editor" />
+      <img width="2048" height="3448" alt="freelance-invoice-studio netlify app_ (2)" src="https://github.com/user-attachments/assets/0c1f44d4-8dff-4950-88be-4fe8d4fdd547" />
+
     </td>
     <td align="center" width="50%">
       <b>Invoices & Monthly Earnings</b><br/>
-      <img src="docs/screenshots/invoices.png" alt="Invoice Tracker" />
+<img width="2048" height="1624" alt="freelance-invoice-studio netlify app_ (3)" src="https://github.com/user-attachments/assets/9604350c-eabd-4225-9df8-26da1e33c45d" />
+
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <b>Time & Project Tracker</b><br/>
-      <img src="docs/screenshots/time-tracker.png" alt="Time and Project Tracker" />
+<img width="2048" height="2082" alt="freelance-invoice-studio netlify app_ (4)" src="https://github.com/user-attachments/assets/2a7771cb-10b6-4849-b170-36804d23ef6d" />
+
     </td>
     <td align="center" width="50%">
       <b>Freelancer Profile & Branding</b><br/>
-      <img src="docs/screenshots/settings.png" alt="Settings and Branding" />
+<img width="2048" height="1650" alt="freelance-invoice-studio netlify app_ (5)" src="https://github.com/user-attachments/assets/8ff21fe3-5c5b-4c22-8706-5a726c1cdaa3" />
+
     </td>
   </tr>
 </table>

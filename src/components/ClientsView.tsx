@@ -122,10 +122,10 @@ export function ClientsView({
   };
 
   const inputClass =
-    'w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600';
+    'w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition-colors';
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="animate-page-enter max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
@@ -139,7 +139,7 @@ export function ClientsView({
         <button
           type="button"
           onClick={openNewForm}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+          className="btn-press inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Add Client</span>
@@ -150,7 +150,7 @@ export function ClientsView({
       {editingForm && (
         <form
           onSubmit={handleSubmit}
-          className="bg-white border border-slate-200 rounded-lg p-6 space-y-4"
+          className="card-interactive bg-white border border-slate-200 rounded-xl shadow-xs p-6 space-y-4"
         >
           <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <h2 className="font-display text-base font-semibold text-slate-900">
@@ -291,7 +291,7 @@ export function ClientsView({
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg cursor-pointer"
+              className="btn-press px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg cursor-pointer"
             >
               {saving ? 'Saving...' : 'Save Client'}
             </button>
@@ -300,7 +300,7 @@ export function ClientsView({
       )}
 
       {clients.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-lg py-16 px-6 text-center space-y-3">
+        <div className="card-interactive bg-white border border-slate-200 rounded-xl shadow-xs py-16 px-6 text-center space-y-3">
           <p className="font-display text-base font-semibold text-slate-900">
             No saved clients yet
           </p>
@@ -311,7 +311,7 @@ export function ClientsView({
             <button
               type="button"
               onClick={openNewForm}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer"
+              className="btn-press inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Add First Client</span>
@@ -319,7 +319,7 @@ export function ClientsView({
           </div>
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="card-interactive bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>

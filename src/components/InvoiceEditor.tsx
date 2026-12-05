@@ -152,11 +152,11 @@ export function InvoiceEditor({
   };
 
   const inputClass =
-    'w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 disabled:bg-slate-100 disabled:text-slate-500 transition-colors';
+    'w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:bg-slate-100 disabled:text-slate-500 transition-colors';
   const labelClass = 'block text-xs font-medium text-slate-600 mb-1.5';
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="animate-page-enter space-y-8 pb-12">
       {/* Active Invoice Selector & Duplicate Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-200">
         <div className="flex items-center gap-3 min-w-0">
@@ -167,7 +167,7 @@ export function InvoiceEditor({
             id="active-invoice-select"
             value={invoice.id}
             onChange={(e) => onSelectInvoice(e.target.value)}
-            className="px-3 py-1.5 text-sm font-medium bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 max-w-[240px] truncate cursor-pointer"
+            className="px-3 py-1.5 text-sm font-medium bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 max-w-[240px] truncate cursor-pointer"
           >
             {allInvoices.map((inv) => (
               <option key={inv.id} value={inv.id}>
@@ -437,7 +437,7 @@ export function InvoiceEditor({
                   handleSelectSavedClient(e.target.value);
                   e.target.value = '';
                 }}
-                className="px-2.5 py-1 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-700 hover:border-slate-400 focus:outline-none focus:border-blue-600 cursor-pointer"
+                className="px-2.5 py-1 text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-700 hover:border-slate-300 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 cursor-pointer"
               >
                 <option value="" disabled>
                   Fill from saved client...

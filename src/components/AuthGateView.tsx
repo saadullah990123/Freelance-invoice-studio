@@ -26,7 +26,7 @@ export function AuthGateView() {
             type="button"
             disabled={submitting}
             onClick={handleSignIn}
-            className="px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-60 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
             {submitting ? 'Signing in...' : 'Sign in'}
           </button>
@@ -34,12 +34,12 @@ export function AuthGateView() {
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-12">
-        <div className="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5">
+        <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 space-y-6">
             <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 text-balance">
               Freelance invoicing, time tracking, and client billing in one isolated workspace
             </h1>
-            <p className="text-base text-slate-600 leading-relaxed max-w-xl">
+            <p className="text-base text-slate-600 leading-7 max-w-xl">
               Track daily and weekly project hours, convert billable time into branded print-ready PDF invoices, email clients directly, and monitor Draft, Pending, Paid, and Overdue revenue month by month.
             </p>
 
@@ -79,7 +79,7 @@ export function AuthGateView() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-lg divide-y divide-slate-200">
+          <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl shadow-xs divide-y divide-slate-100">
             <div className="p-5 flex items-start gap-3.5">
               <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" aria-hidden="true" />
               <div>

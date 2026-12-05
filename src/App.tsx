@@ -353,9 +353,9 @@ export default function App() {
         freelancerName={effectiveProfile.displayName}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 pt-20">
         {activeView === 'editor' && (
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
+          <div className="animate-page-enter max-w-[1440px] mx-auto px-4 sm:px-6">
             {activeInvoice ? (
               <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-8 items-start">
                 <div className="no-print lg:col-span-5 py-6 lg:pr-2">
@@ -393,7 +393,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => void handleCreateNewInvoice()}
-                    className="px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                    className="btn-press px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors cursor-pointer"
                   >
                     Create Invoice
                   </button>

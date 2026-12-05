@@ -1,4 +1,4 @@
-import { Copy, Download, FileEdit, Mail, Plus, Search, Trash2 } from 'lucide-react';
+import { Ban, CircleDollarSign, Clock3, Copy, Download, FileEdit, FileText, Mail, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   CurrencyCode,
@@ -161,14 +161,14 @@ export function InvoiceTracker({
       value: billedSummary.primaryDisplay,
       extras: billedSummary.extraCurrencies,
       meta: `${grouped.billed.length} active · ${grouped.draft.length} drafts`,
-      tone: 'text-slate-900',
+      icon: <FileText className="w-8 h-8 rounded-lg bg-blue-50 p-1.5 text-blue-600" aria-hidden="true" />,
     },
     {
       label: 'Paid Revenue',
       value: paidSummary.primaryDisplay,
       extras: paidSummary.extraCurrencies,
       meta: `${grouped.paid.length} settled`,
-      tone: 'text-emerald-700',
+      icon: <CircleDollarSign className="w-8 h-8 rounded-lg bg-emerald-50 p-1.5 text-emerald-600" aria-hidden="true" />,
     },
     {
       label: 'Pending & Overdue',
@@ -178,19 +178,19 @@ export function InvoiceTracker({
         grouped.overdue.length > 0
           ? `${grouped.pending.length} pending · ${grouped.overdue.length} overdue`
           : `${grouped.pending.length} awaiting payment`,
-      tone: grouped.overdue.length > 0 ? 'text-red-700' : 'text-blue-700',
+      icon: <Clock3 className="w-8 h-8 rounded-lg bg-amber-50 p-1.5 text-amber-600" aria-hidden="true" />,
     },
     {
       label: 'Cancelled',
       value: cancelledSummary.primaryDisplay,
       extras: cancelledSummary.extraCurrencies,
       meta: `${grouped.cancelled.length} voided`,
-      tone: 'text-slate-600',
+      icon: <Ban className="w-8 h-8 rounded-lg bg-slate-100 p-1.5 text-slate-600" aria-hidden="true" />,
     },
   ];
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="animate-page-enter max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-8">
       <div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
           Invoices & Monthly Earnings
@@ -203,12 +203,15 @@ export function InvoiceTracker({
       {/* Single-elevation 4-column summary strip */}
       <section
         aria-label="Billing summary"
-        className="bg-white border border-slate-200 rounded-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200"
+        className="card-interactive bg-white border border-slate-200 rounded-xl shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200"
       >
         {summaryCells.map((cell) => (
           <div key={cell.label} className="p-5 space-y-1">
-            <p className="text-xs font-medium text-slate-500">{cell.label}</p>
-            <p className={`font-mono text-2xl font-bold tabular-nums ${cell.tone}`}>
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-slate-500">{cell.label}</p>
+              {cell.icon}
+            </div>
+            <p className="text-2xl font-bold text-slate-900 tabular-nums">
               {cell.value}
             </p>
             {cell.extras.length > 0 && (
@@ -273,7 +276,7 @@ export function InvoiceTracker({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search invoice # or client..."
               aria-label="Search invoices"
-              className="pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 w-full sm:w-64"
+              className="pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 w-full sm:w-64"
             />
           </div>
 
@@ -281,7 +284,7 @@ export function InvoiceTracker({
             aria-label="Sort invoices"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:border-blue-600 cursor-pointer"
+            className="px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 cursor-pointer"
           >
             <option value="newest">Sort: Issue Date</option>
             <option value="due">Sort: Due Date</option>
@@ -352,9 +355,9 @@ export function InvoiceTracker({
                     effectiveStatus === 'paid'
                       ? 'text-emerald-700 border-emerald-200 bg-emerald-50/60'
                       : effectiveStatus === 'overdue'
-                        ? 'text-red-700 border-red-200 bg-red-50/60'
+                        ? 'text-rose-700 border-rose-200 bg-rose-50/60'
                         : effectiveStatus === 'pending'
-                          ? 'text-blue-700 border-blue-200 bg-blue-50/60'
+                          ? 'text-amber-700 border-amber-200 bg-amber-50/60'
                           : effectiveStatus === 'cancelled'
                             ? 'text-slate-500 border-slate-200 bg-slate-100'
                             : 'text-slate-700 border-slate-200 bg-slate-50';
@@ -418,7 +421,7 @@ export function InvoiceTracker({
                           onChange={(e) =>
                             onUpdateStatus(inv.id, e.target.value as InvoiceStatus)
                           }
-                          className={`px-2.5 py-1 text-xs font-medium border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-600 disabled:opacity-70 cursor-pointer ${statusSelectColor}`}
+                          className={`px-2.5 py-1 text-xs font-medium border rounded-md focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:opacity-70 cursor-pointer ${statusSelectColor}`}
                         >
                           <option value="draft">Draft</option>
                           <option value="pending">Pending</option>

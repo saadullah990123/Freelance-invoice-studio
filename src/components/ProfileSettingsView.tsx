@@ -77,11 +77,11 @@ export function ProfileSettingsView({
   };
 
   const inputClass =
-    'w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors';
+    'w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition-colors';
   const labelClass = 'block text-xs font-medium text-slate-600 mb-1.5';
 
   return (
-    <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="animate-page-enter max-w-[960px] mx-auto px-4 sm:px-6 py-8 space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
@@ -104,7 +104,7 @@ export function ProfileSettingsView({
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white border border-slate-200 rounded-lg p-6 space-y-6"
+        className="card-interactive bg-white border border-slate-200 rounded-xl shadow-xs p-6 space-y-6"
       >
         {/* Logo upload row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
@@ -305,7 +305,7 @@ export function ProfileSettingsView({
           <button
             type="submit"
             disabled={saving}
-            className="px-5 py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+            className="btn-press px-5 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
           >
             {saving ? 'Saving...' : 'Save Business Settings'}
           </button>

@@ -1,4 +1,4 @@
-import { CheckCircle2, FilePlus2, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock3, FilePlus2, Plus, TrendingUp, CircleDollarSign, Trash2 } from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
 import { generateId } from '../data/defaultInvoices';
 import {
@@ -230,10 +230,10 @@ export function TimeTrackerView({
   };
 
   const inputClass =
-    'w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors';
+    'w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition-colors';
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="animate-page-enter max-w-[1440px] mx-auto px-4 sm:px-6 py-8 space-y-8">
       <div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
           Time & Project Tracker
@@ -246,19 +246,25 @@ export function TimeTrackerView({
       {/* Weekly & Monthly Summary Dashboard Strip */}
       <section
         aria-label="Time and earnings summary"
-        className="bg-white border border-slate-200 rounded-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200"
+        className="card-interactive bg-white border border-slate-200 rounded-xl shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200"
       >
         <div className="p-5 space-y-1">
-          <p className="text-xs font-medium text-slate-500">Hours Today</p>
-          <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-slate-500">Hours Today</p>
+            <Clock3 className="w-8 h-8 rounded-lg bg-blue-50 p-1.5 text-blue-600" aria-hidden="true" />
+          </div>
+          <p className="text-2xl font-bold text-slate-900 tabular-nums">
             {metrics.hoursToday.toFixed(1)}h
           </p>
           <p className="text-xs text-slate-500">{formatDateDisplay(todayISO)}</p>
         </div>
 
         <div className="p-5 space-y-1">
-          <p className="text-xs font-medium text-slate-500">Hours This Week</p>
-          <p className="font-mono text-2xl font-bold text-blue-700 tabular-nums">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-slate-500">Hours This Week</p>
+            <CalendarDays className="w-8 h-8 rounded-lg bg-blue-50 p-1.5 text-blue-600" aria-hidden="true" />
+          </div>
+          <p className="text-2xl font-bold text-slate-900 tabular-nums">
             {metrics.hoursThisWeek.toFixed(1)}h
           </p>
           <p className="text-xs text-slate-500">
@@ -267,8 +273,11 @@ export function TimeTrackerView({
         </div>
 
         <div className="p-5 space-y-1">
-          <p className="text-xs font-medium text-slate-500">Completed This Week</p>
-          <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-slate-500">Completed This Week</p>
+            <CheckCircle2 className="w-8 h-8 rounded-lg bg-emerald-50 p-1.5 text-emerald-600" aria-hidden="true" />
+          </div>
+          <p className="text-2xl font-bold text-slate-900 tabular-nums">
             {metrics.projectsCompletedThisWeek}
           </p>
           <p className="text-xs text-slate-500">
@@ -277,16 +286,22 @@ export function TimeTrackerView({
         </div>
 
         <div className="p-5 space-y-1">
-          <p className="text-xs font-medium text-slate-500">Unbilled Hours Value</p>
-          <p className="font-mono text-2xl font-bold text-amber-700 tabular-nums">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-slate-500">Unbilled Hours Value</p>
+            <CircleDollarSign className="w-8 h-8 rounded-lg bg-amber-50 p-1.5 text-amber-600" aria-hidden="true" />
+          </div>
+          <p className="text-2xl font-bold text-slate-900 tabular-nums">
             {formatCurrency(metrics.unbilledAmount, profile.defaultCurrency)}
           </p>
           <p className="text-xs text-slate-500">Ready to invoice</p>
         </div>
 
         <div className="p-5 space-y-1">
-          <p className="text-xs font-medium text-slate-500">Monthly Earnings</p>
-          <p className="font-mono text-2xl font-bold text-emerald-700 tabular-nums">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-slate-500">Monthly Earnings</p>
+            <TrendingUp className="w-8 h-8 rounded-lg bg-emerald-50 p-1.5 text-emerald-600" aria-hidden="true" />
+          </div>
+          <p className="text-2xl font-bold text-slate-900 tabular-nums">
             {formatCurrency(metrics.monthlyPaid, profile.defaultCurrency)}
           </p>
           <p className="text-xs text-slate-500 font-mono tabular-nums">
@@ -392,7 +407,7 @@ export function TimeTrackerView({
                     <button
                       type="submit"
                       disabled={creatingLog}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                      className="btn-press inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{creatingLog ? 'Logging...' : 'Log Hours'}</span>
@@ -489,7 +504,7 @@ export function TimeTrackerView({
               <button
                 type="submit"
                 disabled={creatingProject}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                className="btn-press inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{creatingProject ? 'Creating...' : 'Create Project'}</span>
